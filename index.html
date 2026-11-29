@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Beatlab</title>
+<meta name="description" content="Tempo-training voor vinyl-dj's: tikken, BPM raden en beatmatchen.">
+<meta name="theme-color" content="#131517">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Beatlab">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlowcondensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlowcondensed-700.woff2) format("woff2")}
+/* VOICE: a practice deck, direct and coach-like, Dutch, no fluff
+   IDEA: a silver direct-drive turntable; the platter is the tap pad
+   PICTURE: big spinning record with live BPM read-out on the label
+   COLOUR and TYPE: brushed aluminium, vinyl black, strobe red; Barlow Condensed for read-outs, Barlow body
+   LAYOUT: deck left (picture), training panel right, level ladder below; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#d4d7da,#131517);--panel:light-dark(#eef0f2,#1d2023);--ink:light-dark(#121416,#eef0f2);--mute:light-dark(#555c63,#9aa2a9);--line:light-dark(#b7bcc1,#30353a);--red:#e2361e;--ok:light-dark(#1f7a3d,#4cc777);--alu1:light-dark(#eceef0,#2b2e32);--alu2:light-dark(#bfc4c8,#1a1c1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn,.tabs button,.ladder button{-webkit-user-select:none;user-select:none}
+.install{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--panel);border-radius:14px;padding:12px 14px;margin-top:14px}
+.install p{margin:0;flex:1 1 220px;color:var(--ink)}
+.install[hidden]{display:none}
+.lat{font:600 14px Barlow;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:26px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 20px;padding-bottom:0}
+.top p{margin:4px 0 0;color:var(--mute)}
+.prog{font-weight:600;color:var(--mute)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:16px 0 4px}
+.tabs button{flex:none;font:600 16px Barlow;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start;padding-top:16px}
+@media(max-width:760px){.deck{grid-template-columns:minmax(0,1fr)}}
+.plinth{position:relative;background:linear-gradient(145deg,var(--alu1),var(--alu2));border-radius:20px;padding:clamp(18px,4vw,32px);display:grid;justify-items:center;gap:12px;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 14px 30px rgba(0,0,0,.18)}
+.led{position:absolute;left:18px;top:18px;width:12px;height:12px;border-radius:50%;background:#5a1a12;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.led.on{background:var(--red);box-shadow:0 0 12px var(--red)}
+.platter{position:relative;width:min(100%,400px,52svh);-webkit-touch-callout:none;aspect-ratio:1;border-radius:50%;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;background:repeating-conic-gradient(#a3a9ae 0 1.4deg,#62676c 1.4deg 4deg);box-shadow:0 12px 26px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.35)}
+.platter:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.disc{position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle,#1a1a1a 0 2.2%,var(--red) 2.6% 30%,#0a0a0a 30.5% 33%,transparent 33.5%),repeating-radial-gradient(circle,#0b0c0d 0 2px,#191a1c 2px 3px)}
+.disc::before{content:"";position:absolute;left:50%;top:22%;width:3%;height:7%;margin-left:-1.5%;background:#fff;border-radius:2px;opacity:.85}
+.platter.spin .disc{animation:rot 1.8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.sheen{position:absolute;inset:5%;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,transparent,rgba(255,255,255,.13) 8%,transparent 16%,transparent 50%,rgba(255,255,255,.1) 58%,transparent 66%)}
+.read{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;pointer-events:none;transition:transform .08s}
+.read .num{font-size:clamp(44px,11vw,68px);text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.read small{font-weight:600;font-size:14px;opacity:.9}
+.platter.hit .read{transform:scale(1.08)}
+.hint{color:var(--mute);font-weight:500;text-align:center;min-height:1.5em}
+.panel{background:var(--panel);border-radius:16px;padding:clamp(18px,3vw,28px);display:grid;gap:14px}
+.panel p{margin:0}
+.lvl{color:var(--mute);font-weight:600;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 16px Barlow;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;touch-action:manipulation}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn[disabled]{opacity:.4;cursor:default}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper input{width:5.5em;font:700 28px "Barlow Condensed";text-align:center;min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.stat{border-top:2px solid var(--line);padding-top:6px}
+.stat b{display:block;font:700 26px "Barlow Condensed";white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.verdict{font:700 24px "Barlow Condensed"}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--red)}
+.strip{display:flex;gap:3px;height:90px;position:relative;border-block:1px solid var(--line)}
+.strip::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--line)}
+.strip i{flex:1;position:relative}
+.strip i::before{content:"";position:absolute;left:0;right:0;background:var(--ink);border-radius:2px;height:var(--h);top:var(--t)}
+.strip i.bad::before{background:var(--red)}
+.cap{font-size:13px;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--red);min-height:44px}
+.meter{position:relative;height:36px;background:var(--bg);border-radius:8px;overflow:hidden}
+.meter i{position:absolute;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;background:var(--red);transition:left .1s}
+.meter::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--mute)}
+.file{display:inline-flex;align-items:center}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;list-style:none;margin:14px 0 0;padding:0}
+.ladder button{width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid transparent;border-radius:12px;padding:12px 14px;min-height:64px;cursor:pointer;display:grid;gap:2px}
+.ladder button[aria-current=true]{border-color:var(--red)}
+.ladder button[disabled]{opacity:.45;cursor:default}
+.ladder b{font:700 18px "Barlow Condensed"}
+.ladder span{font-size:13px;color:var(--mute)}
+.tips{columns:2 280px;gap:28px;color:var(--mute);margin:10px 0 0;padding-left:18px}
+.tips li{margin-bottom:6px;break-inside:avoid}
+@media(max-width:760px){.top p{display:none}h1{font-size:34px}.plinth{padding:14px;gap:6px}.platter{width:min(100%,400px,40svh)}.deck{padding-top:10px;gap:14px}.tabs{padding-top:12px}}
+@media(prefers-reduced-motion:reduce){.platter.spin .disc{animation:none}.read{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top wrap" style="padding-bottom:0">
+  <div><h1>Beatlab</h1><p>Tempo-training voor vinyl-dj's: tikken, op het gehoor raden en beatmatchen.</p></div>
+  <div class="row"><span class="prog" id="prog"></span><button class="lat" id="latb">Vertraging: 0 ms</button></div>
+</header>
+<div class="band wrap" style="padding-block:0"><div class="install" id="inst" hidden><p id="instT"></p><button class="btn go" id="instB" hidden>Installeren</button><button class="btn" id="instX">Later</button></div></div>
+<div class="band wrap" style="padding-top:0">
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-m="tap">Tikken</button>
+    <button role="tab" data-m="guess">BPM raden</button>
+    <button role="tab" data-m="match">Beatmatchen</button>
+    <button role="tab" data-m="track">Eigen nummer</button>
+  </nav>
+  <main class="deck">
+    <section class="plinth" aria-label="Draaitafel">
+      <span class="led" id="led"></span>
+      <div class="platter" id="plat" role="button" tabindex="0" aria-label="Tik hier de maat">
+        <div class="disc"></div><div class="sheen"></div>
+        <div class="read"><span class="num" id="big">120</span><small id="sub">BPM</small></div>
+      </div>
+      <div class="hint" id="hint">Tik op de plaat (of spatiebalk)</div>
+    </section>
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </main>
+  <h2 style="margin-top:32px" id="ladT">Levels</h2>
+  <ol class="ladder" id="ladder"></ol>
+  <h2 style="margin-top:32px">Oefentips</h2>
+  <ul class="tips">
+    <li>Tel de kick, niet de hi-hats. Snelle 16e of 32e hats laten een nummer sneller klinken dan het is.</li>
+    <li>Klinkt iets rond de 70? Bij hiphop, trap en dubstep is het vaak halftime: het echte tempo is het dubbele.</li>
+    <li>Ken een paar ijkpunten: 120 BPM is precies 2 tellen per seconde, 90 is 3 tellen per 2 seconden.</li>
+    <li>Beatmatchen: eerst grof met de pitch, dan fijn. Remmen of duwen gebruik je alleen om de fase recht te zetten.</li>
+    <li>Een pitch van +1% op 125 BPM is 1,25 BPM. Op een Technics loopt de fader van -8% tot +8%.</li>
+    <li>Gebruik een koptelefoon: bij beatmatchen zit deck A links en deck B rechts.</li>
+    <li>Bluetooth-oortjes lopen tot 0,3 seconde achter. Kalibreer de vertraging (knop bovenaan) als je die gebruikt, of neem een koptelefoon met snoer.</li>
+    <li>Hoor je niets op een iPhone? Zet het belgeluid aan (schakelaar aan de zijkant) en zet het volume omhoog.</li>
+  </ul>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(s,n)=>s.repeat(n);
+const raw={
+  click:{c:'X.......'+R('x.......',3)},
+  four:{k:R('X.......',4)},
+  off:{k:R('X.......',4),h:R('....x...',4)},
+  house:{k:R('X.......',4),s:'........|x.......|........|x.......',h:R('x...',8)},
+  six:{k:'X.......|x.....x.|x.......|x.......',s:'........|X.......|........|X.......',h:R('X.g.x.g.',4)},
+  trap:{k:'X.......|...x....|........|..x.x...',s:'........|........|X.......|........',h:'x...x...|x.x.x.x.|xgxgxgxg|x.x.xgxg'},
+  brk:{k:'X...x...|........|....x.x.|........',s:'........|X.....g.|..g.....|X.....g.',h:R('x.x.x.x.',4)}
+};
+const P={};for(const n in raw){P[n]={};for(const v in raw[n])P[n][v]=raw[n][v].replace(/\|/g,'')}
+const SW={brk:.18};
+const L={
+ tap:[
+  {n:'Tik mee met de klik',d:'De metronoom blijft lopen. Tik 16 keer precies op de klik.',p:'click',r:[90,120],tol:3,sd:40},
+  {n:'Klik valt weg',d:'Twee maten klik, daarna stilte. Houd het tempo vast tot tik 16.',p:'click',r:[95,125],tol:3,sd:35,mute:8},
+  {n:'Groove, dan stilte',d:'Twee maten house-groove, dan stilte. Blijf doortikken.',p:'house',r:[115,130],tol:2,sd:30,mute:8},
+  {n:'Door de 16e heen',d:'Snelle 16e hi-hats. Tik alleen de kwarten (de kick), en precies erop.',p:'six',r:[118,132],tol:2,sd:28,ph:45},
+  {n:'Door de 32e heen',d:'Halftime-snare en 32e rolls. Tik het echte tempo op de kick, niet de helft.',p:'trap',r:[130,150],tol:2,sd:25,ph:40},
+  {n:'Blind tempo',d:'Geen geluid, alleen het getal. Tik het tempo uit je hoofd.',p:null,r:[100,130],tol:4,sd:30}
+ ],
+ guess:[
+  {n:'Klik',d:'Alleen een metronoom.',p:'click',r:[80,140],tol:5},
+  {n:'Four on the floor',d:'Alleen een kick op elke tel.',p:'four',r:[100,130],tol:4},
+  {n:'Offbeat hats',d:'Kick plus een hi-hat tussen de tellen.',p:'off',r:[110,130],tol:3},
+  {n:'Volledige groove',d:'Kick, clap op 2 en 4, 8e hi-hats.',p:'house',r:[115,130],tol:2},
+  {n:'16e hi-hats',d:'Klinkt sneller dan het is. Luister naar de kick.',p:'six',r:[118,135],tol:2},
+  {n:'32e rolls en halftime',d:'Snare op de 3, hats in 32e. Twee valkuilen tegelijk.',p:'trap',r:[130,150],tol:2},
+  {n:'Breakbeat met swing',d:'Gebroken kick, ghost-snares en swing op drum-and-bass-tempo.',p:'brk',r:[160,176],tol:2},
+  {n:'Expert-mix',d:'Willekeurige groove tussen 70 en 176 BPM, op 1 BPM nauwkeurig.',p:'mix',r:[70,176],tol:1}
+ ],
+ match:[
+  {n:'Alleen tempo',d:'Deck B start op de tel maar loopt 1–3% af. Zet de pitch goed.',p:'off',diff:[1,3]},
+  {n:'Tempo en fase',d:'B loopt 2–5% af en start uit de maat. Pitch, daarna remmen of duwen.',p:'off',diff:[2,5],ph:1},
+  {n:'Andere groove',d:'B is een 16e-groove en loopt 3–6% af.',p:'six',diff:[3,6],ph:1},
+  {n:'Volle pitch',d:'B is een breakbeat en loopt tot 7,5% af.',p:'brk',diff:[4,7.5],ph:1}
+ ]
+};
+const NEED=3;
+let S={tap:{u:0,cur:0,d:[]},guess:{u:0,cur:0,d:[],st:0},match:{u:0,cur:0,d:[]}};
+try{const v=JSON.parse(localStorage.getItem('beatlab')||'null');if(v&&v.tap)S=v}catch(e){}
+if(typeof S.lat!=='number')S.lat=0;
+const save=()=>{try{localStorage.setItem('beatlab',JSON.stringify(S))}catch(e){}};
+
+/* ---------- audio ---------- */
+let ac=null,master=null,noise=null;const seqs=[];
+function ensure(){
+  if(!ac){const C=window.AudioContext||window.webkitAudioContext;ac=new C();master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);
+    noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(ac.state!=='running')ac.resume();
+}
+/* iPhone/Android: audio mag pas starten na een echte aanraking */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let unlocked=false;
+function unlockAudio(){
+  ensure();
+  if(!unlocked&&ac){const b=ac.createBuffer(1,1,ac.sampleRate),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0);unlocked=true}
+  if(ac&&ac.state!=='running')ac.resume();
+}
+['touchend','click','keydown'].forEach(n=>document.addEventListener(n,unlockAudio,{capture:true,passive:true}));
+function voice(v,t,vel,s){
+  vel*=s.vol;const g=ac.createGain();
+  if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=s.pan;g.connect(p);p.connect(master)}else g.connect(master);
+  if(v==='k'){const o=ac.createOscillator();o.frequency.setValueAtTime(140*s.tune,t);o.frequency.exponentialRampToValueAtTime(42*s.tune,t+.12);
+    g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g);o.start(t);o.stop(t+.42)}
+  else if(v==='c'){const o=ac.createOscillator();o.type='square';o.frequency.value=vel>.9?1600:1100;
+    g.gain.setValueAtTime(.22*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g);o.start(t);o.stop(t+.05)}
+  else{const n=ac.createBufferSource();n.buffer=noise;const f=ac.createBiquadFilter();
+    if(v==='h'){f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(.3*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.05)}
+    else{f.type='bandpass';f.frequency.value=1500*s.tune;f.Q.value=.8;g.gain.setValueAtTime(.7*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.18)}
+    n.connect(f);f.connect(g);n.start(t,Math.random()*.5);n.stop(t+.25)}
+}
+const bpmOf=s=>typeof s.bpm==='function'?s.bpm():s.bpm;
+function seq(o){const s=Object.assign({pos:0,beats:[],pan:0,tune:1,sw:0,mute:0,vol:1},o);s.next=ac.currentTime+.1+(o.delay||0);seqs.push(s);return s}
+function tick(){
+  if(!ac||!seqs.length)return;const now=ac.currentTime;
+  for(const s of seqs){
+    if(s.next<now-.2)s.next=now+.05;
+    while(s.next<now+.12){
+      const st=s.pos%32,dur=60/bpmOf(s)/8,beat=Math.floor(s.pos/8);let t=s.next;
+      if(st%4===2)t+=s.sw*dur*2;
+      if(st%8===0){s.beats.push(s.next);if(s.beats.length>64)s.beats.shift();if(s.led&&!(s.mute&&beat>=s.mute))blink(s.next-now)}
+      if(s.p&&!(s.mute&&beat>=s.mute))for(const v in s.p){const c=s.p[v][st];if(c!=='.')voice(v,t,c==='X'?1:c==='g'?.28:.7,s)}
+      s.pos++;s.next+=dur;
+    }
+  }
+}
+setInterval(tick,25);
+const beatsAt=(s,t)=>s.pos/8-(s.next-t)*bpmOf(s)/60;
+function blink(d){setTimeout(()=>{led.classList.add('on');setTimeout(()=>led.classList.remove('on'),90)},Math.max(0,d*1000))}
+
+/* ---------- ui helpers ---------- */
+const plat=$('#plat'),led=$('#led'),panel=$('#panel');
+const setBig=(a,b='BPM')=>{$('#big').textContent=a;$('#sub').textContent=b};
+const hint=t=>$('#hint').textContent=t;
+let wl=null;
+const spin=on=>{plat.classList.toggle('spin',on);
+  try{if(on&&!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>{if(wl===l)wl=null})}).catch(()=>{});
+  else if(!on&&wl){wl.release();wl=null}}catch(e){}};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=([a,b])=>Math.round(rnd(a,b));
+const f1=x=>x.toFixed(1).replace('.',',');
+const sg=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2).replace('.',',');
+let mode='tap',run=null,taps=[],nudge=0,raf=0;
+const trk={buf:null,src:null,off:0,at:0,pitch:0,name:''};
+const lv=()=>L[mode][S[mode].cur];
+
+function stopAll(){seqs.length=0;stopTrack();spin(false);run=null;nudge=0;cancelAnimationFrame(raf)}
+function unlock(){const m=S[mode];if(!m.d.includes(m.cur))m.d.push(m.cur);m.u=Math.max(m.u,Math.min(m.cur+1,L[mode].length-1));save();ladder();prog()}
+function prog(){let d=0,t=0;for(const m in L){d+=S[m].d.length;t+=L[m].length}$('#prog').textContent=d+' van '+t+' levels gehaald'}
+
+function tapBpm(){if(taps.length<3)return null;const iv=[];for(let i=Math.max(1,taps.length-12);i<taps.length;i++)iv.push(taps[i]-taps[i-1]);iv.sort((a,b)=>a-b);return 60/iv[iv.length>>1]}
+function tapTime(e){
+  /* tijd van de aanraking zelf, niet van het moment dat de code draait, min de vertraging van het toestel */
+  let lag=0;if(e&&e.timeStamp){lag=(performance.now()-e.timeStamp)/1000;if(!(lag>=0&&lag<.25))lag=0}
+  return ac.currentTime-lag-(ac.outputLatency||0)-S.lat/1000;
+}
+function onTap(e){
+  ensure();const t=tapTime(e);
+  plat.classList.add('hit');setTimeout(()=>plat.classList.remove('hit'),80);
+  if(mode==='match')return;
+  if(mode==='cal'){if(run){run.t.push(t);setBig(run.t.length+' / '+CALN,'tikken');if(run.t.length>=CALN)finishCal()}return}
+  if(taps.length&&t-taps[taps.length-1]>2.2)taps=[];
+  taps.push(t);
+  if(mode==='tap'&&run){run.t.push(t);const b=tapBpm();setBig(b?f1(b):'…',run.t.length+' / 16');if(run.t.length>=16)finishTap();return}
+  const b=tapBpm();
+  if(b){setBig(f1(b),'getikt');if(mode==='guess'&&run&&!run.done)$('#gv').value=Math.round(b)}else setBig('…','blijf tikken');
+}
+plat.addEventListener('pointerdown',e=>{e.preventDefault();if(mode==='match'&&run){nudge=-.04;hint('Remmen…')}else onTap(e)});
+plat.addEventListener('contextmenu',e=>e.preventDefault());
+['pointerup','pointercancel','pointerleave'].forEach(n=>plat.addEventListener(n,()=>{if(mode==='match'&&nudge){nudge=0;hint('Houd de plaat vast om te remmen')}}));
+document.addEventListener('keydown',e=>{if((e.code==='Space'||e.key===' ')&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();if(!e.repeat)onTap(e)}});
+plat.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!e.repeat)onTap(e)}});
+
+/* ---------- tap mode ---------- */
+function tapPanel(res=''){
+  const l=lv();
+  panel.innerHTML=`<span class="lvl">Tikken · level ${S.tap.cur+1} van ${L.tap.length}</span><h2>${l.n}</h2><p>${l.d}</p>
+  <p class="cap">Doel: ${l.tol} BPM nauwkeurig, wisseling tussen tikken onder ${l.sd} ms${l.ph?', gemiddeld binnen '+l.ph+' ms van de beat':''}.</p>
+  <div class="row"><button class="btn go" id="go">${run?'Stop':res?'Opnieuw':'Start'}</button>${res&&S.tap.u>S.tap.cur?'<button class="btn dark" id="nx">Volgend level</button>':''}</div>${res}`;
+  $('#go').onclick=()=>{if(run){stopAll();tapPanel()}else startTap()};
+  const nx=$('#nx');if(nx)nx.onclick=()=>{S.tap.cur++;save();ladder();tapPanel();idle()};
+}
+function startTap(){
+  ensure();stopAll();const l=lv(),target=ri(l.r);
+  run={target,t:[],s:l.p?seq({p:P[l.p],bpm:target,mute:l.mute||0,led:true}):null};
+  if(run.s)spin(true);
+  setBig(target,'doel-BPM');hint(l.p?'Luister, tik dan 16 keer op de plaat':'Tik 16 keer dit tempo, zonder geluid');tapPanel();
+}
+function finishTap(){
+  const l=lv(),r=run,ts=r.t,iv=[];for(let i=1;i<ts.length;i++)iv.push(ts[i]-ts[i-1]);
+  const mean=iv.reduce((a,b)=>a+b,0)/iv.length,bpm=60/mean,ti=60/r.target;
+  const sd=Math.sqrt(iv.reduce((a,b)=>a+(b-mean)**2,0)/iv.length)*1000;
+  let off=null;
+  if(r.s&&!l.mute){const o=[];for(const t of ts.slice(2)){let best=9;for(const b of r.s.beats)if(Math.abs(t-b)<Math.abs(best))best=t-b;if(Math.abs(best)<.3)o.push(best*1000)}if(o.length)off=o.reduce((a,b)=>a+b,0)/o.length}
+  const dB=bpm-r.target,okB=Math.abs(dB)<=l.tol,okS=sd<=l.sd,okP=!l.ph||(off!==null&&Math.abs(off)<=l.ph),ok=okB&&okS&&okP;
+  let why='';
+  if(Math.abs(bpm*2-r.target)<=l.tol*2)why='Je tikte halftime: de helft van het tempo. Tik op elke kick.';
+  else if(Math.abs(bpm/2-r.target)<=l.tol*2)why='Je tikte dubbel tempo. Volg de kick, niet de hats.';
+  else if(!okB)why=dB>0?'Je versnelde. Leun iets achter de tel.':'Je zakte in tempo. Blijf de tel vooruit voelen.';
+  else if(!okS)why='Tempo klopt, maar je tikken wisselen te veel. Ontspan je hand.';
+  else if(!okP)why=off===null?'Geen beat gevonden om mee te vergelijken.':off>0?'Tempo goed, maar je tikt te laat.':'Tempo goed, maar je tikt te vroeg.';
+  else why='Strak. Door naar het volgende level.';
+  const mx=60,bars=iv.map(x=>{const d=Math.max(-mx,Math.min(mx,(x-ti)*1000)),h=Math.abs(d)/mx*50;return `<i class="${Math.abs((x-mean)*1000)>l.sd*1.5?'bad':''}" style="--h:${h}%;--t:${d>0?50-h:50}%"></i>`}).join('');
+  stopAll();if(ok)unlock();
+  setBig(f1(bpm),'jouw BPM');hint(ok?'Gehaald':'Nog niet');
+  tapPanel(`<p class="verdict ${ok?'ok':'no'}">${ok?'Gehaald':'Nog niet'}</p><p>${why}</p>
+  <div class="stats"><div class="stat"><b>${f1(bpm)}</b><span>getikt (doel ${r.target})</span></div><div class="stat"><b>${sg(dB)}</b><span>BPM verschil</span></div>
+  <div class="stat"><b>${Math.round(sd)} ms</b><span>wisseling</span></div>${off!==null?`<div class="stat"><b>${off>0?'+':''}${Math.round(off)} ms</b><span>${off>0?'te laat':'te vroeg'} t.o.v. beat</span></div>`:''}</div>
+  <div class="strip" aria-label="Afwijking per tik">${bars}</div><p class="cap">Elke streep is één tik. Boven de lijn: te lang gewacht (trager), onder: te snel. Rood: uitschieter.${off!==null?' Het gemeten verschil met de beat bevat ook de vertraging van je toestel.':''}</p>`);
+}
+
+/* ---------- kalibratie ---------- */
+const CALN=20;
+function latLabel(){$('#latb').textContent='Vertraging: '+Math.round(S.lat)+' ms'}
+function calPanel(res=''){
+  panel.innerHTML=`<span class="lvl">Instelling</span><h2>Vertraging kalibreren</h2>
+  <p>Elk toestel speelt geluid een fractie later af dan het denkt, en bij bluetooth-oortjes is dat veel. Tik ${CALN} keer precies op de klik. De app meet hoe ver je gemiddeld na de klik zit en trekt dat voortaan af.</p>
+  <p class="cap">Doe dit met de oortjes of speaker die je gaat gebruiken. Nu ingesteld: ${Math.round(S.lat)} ms.</p>
+  <div class="row"><button class="btn go" id="go">${run?'Stop':res?'Opnieuw':'Start'}</button><button class="btn" id="cz">Terug naar 0</button><button class="btn" id="cb">Klaar</button></div>${res}`;
+  $('#go').onclick=()=>{if(run){stopAll();calPanel();idle()}else startCal()};
+  $('#cz').onclick=()=>{S.lat=0;save();latLabel();stopAll();calPanel();idle()};
+  $('#cb').onclick=()=>{stopAll();mode='tap';taps=[];render()};
+}
+function startCal(){ensure();stopAll();run={t:[],s:seq({p:P.click,bpm:100,led:true})};spin(true);setBig('0 / '+CALN,'tikken');hint('Tik precies op elke klik');calPanel()}
+function finishCal(){
+  const r=run,o=[];
+  for(const t of r.t.slice(4)){let best=9;for(const b of r.s.beats)if(Math.abs(t-b)<Math.abs(best))best=t-b;if(Math.abs(best)<.3)o.push(best*1000)}
+  stopAll();
+  if(o.length<8){calPanel('<p class="verdict no">Niet gelukt</p><p>Te weinig tikken in de buurt van de klik. Probeer het opnieuw.</p>');idle();return}
+  o.sort((a,b)=>a-b);const med=o[o.length>>1],spread=o[Math.floor(o.length*.8)]-o[Math.floor(o.length*.2)];
+  if(spread>90){calPanel(`<p class="verdict no">Te onrustig</p><p>Je tikken liepen ${Math.round(spread)} ms uiteen. Ontspan en probeer het opnieuw.</p>`);idle();return}
+  S.lat=Math.max(-100,Math.min(400,S.lat+med));save();latLabel();
+  calPanel(`<p class="verdict ok">Ingesteld: ${Math.round(S.lat)} ms</p><p>Je zat gemiddeld ${Math.round(Math.abs(med))} ms ${med>0?'na':'voor'} de klik. Dat wordt nu gecorrigeerd. Doe de test nog een keer: als het goed is zit je dan dicht bij 0.</p>`);idle();
+}
+$('#latb').onclick=()=>{stopAll();mode='cal';taps=[];render()};
+
+/* ---------- guess mode ---------- */
+function guessPanel(fb=''){
+  const l=lv(),st=S.guess.st;
+  panel.innerHTML=`<span class="lvl">BPM raden · level ${S.guess.cur+1} van ${L.guess.length}</span><h2>${l.n}</h2><p>${l.d}</p>
+  <p class="cap">Goed als je binnen ${l.tol} BPM zit. ${NEED} keer goed op rij opent het volgende level. Reeks nu: ${st} / ${NEED}.</p>
+  ${run&&!run.done?`<div class="stepper"><button class="btn" id="m1" aria-label="min 1">−</button><input id="gv" type="number" inputmode="numeric" min="50" max="200" value="${run.g||120}"><button class="btn" id="p1" aria-label="plus 1">+</button></div>
+  <p class="cap">Tik mee op de plaat om te meten, of typ je schatting.</p><div class="row"><button class="btn go" id="ck">Controleer</button><button class="btn" id="sp">Stop</button></div>`
+  :`<div class="row"><button class="btn go" id="go">${fb?'Volgende ronde':'Start luisteren'}</button>${fb&&S.guess.u>S.guess.cur?'<button class="btn dark" id="nx">Volgend level</button>':''}</div>`}${fb}`;
+  const g=$('#gv');
+  if(g){$('#m1').onclick=()=>g.value=+g.value-1;$('#p1').onclick=()=>g.value=+g.value+1;$('#ck').onclick=checkGuess;$('#sp').onclick=()=>{stopAll();guessPanel();idle()};g.oninput=()=>run.g=g.value}
+  else{$('#go').onclick=startGuess;const nx=$('#nx');if(nx)nx.onclick=()=>{S.guess.cur++;S.guess.st=0;save();ladder();guessPanel();idle()}}
+}
+function startGuess(){
+  ensure();stopAll();const l=lv();let p=l.p;if(p==='mix')p=['click','four','house','six','trap','brk'][Math.floor(Math.random()*6)];
+  const target=ri(p==='brk'&&l.p==='mix'?[160,176]:l.r);
+  run={target,p,g:120,s:seq({p:P[p],bpm:target,sw:SW[p]||0})};taps=[];
+  spin(true);setBig('?','luister');hint('Tik mee op de plaat');guessPanel();
+}
+function checkGuess(){
+  const l=lv(),v=+$('#gv').value,t=run.target,d=v-t,ok=Math.abs(d)<=l.tol;
+  let why='';
+  if(!ok&&Math.abs(v*2-t)<=l.tol*2)why='Je hoorde halftime. Het echte tempo is het dubbele.';
+  else if(!ok&&Math.abs(v/2-t)<=l.tol*2)why='Je telde dubbel, waarschijnlijk op de hi-hats. Volg de kick.';
+  else if(!ok)why=d>0?'Te hoog geschat.':'Te laag geschat.';
+  S.guess.st=ok?S.guess.st+1:0;
+  if(ok&&S.guess.st>=NEED){unlock();why='Level gehaald.'}
+  save();run.done=true;stopAll();setBig(t,'echte BPM');hint(ok?'Goed':'Mis');
+  guessPanel(`<p class="verdict ${ok?'ok':'no'}">${ok?'Goed':'Mis'}: het was ${t} BPM</p><p>Jij zei ${v} (${d>0?'+':''}${d}). ${why}</p>`);
+}
+
+/* ---------- beatmatch mode ---------- */
+function matchPanel(fb=''){
+  const l=lv();
+  panel.innerHTML=`<span class="lvl">Beatmatchen · level ${S.match.cur+1} van ${L.match.length}</span><h2>${l.n}</h2><p>${l.d}</p>
+  ${run?`<p class="cap">Deck A (links, vast tempo) speelt kick en hats. Deck B (rechts) stuur jij.</p>
+  <label for="pf"><b>Pitch deck B: <span id="pv">${sg(run.pitch)}%</span></b></label>
+  <input id="pf" type="range" min="-8" max="8" step="0.05" value="${run.pitch}">
+  <div class="row"><button class="btn" id="fm">−0,05%</button><button class="btn" id="fp">+0,05%</button><button class="btn" id="br">Remmen</button><button class="btn" id="pu">Duwen</button></div>
+  <div class="row"><button class="btn go" id="ck">Controleer</button><button class="btn" id="mt">${run.meter?'Verberg':'Toon'} hulpmeter</button><button class="btn" id="sp">Stop</button></div>
+  <div id="mw" ${run.meter?'':'hidden'}><div class="meter"><i id="mi"></i></div><p class="cap" id="mc"></p></div>`
+  :`<div class="row"><button class="btn go" id="go">${fb?'Nieuwe plaat':'Start'}</button>${fb&&S.match.u>S.match.cur?'<button class="btn dark" id="nx">Volgend level</button>':''}</div>`}${fb}`;
+  if(!run){$('#go').onclick=startMatch;const nx=$('#nx');if(nx)nx.onclick=()=>{S.match.cur++;save();ladder();matchPanel();idle()};return}
+  const pf=$('#pf'),set=v=>{run.pitch=Math.max(-8,Math.min(8,Math.round(v*20)/20));pf.value=run.pitch;$('#pv').textContent=sg(run.pitch)+'%'};
+  pf.oninput=()=>set(+pf.value);$('#fm').onclick=()=>set(run.pitch-.05);$('#fp').onclick=()=>set(run.pitch+.05);
+  const hold=(id,v)=>{const b=$(id);b.onpointerdown=e=>{e.preventDefault();nudge=v};['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,()=>nudge=0))};
+  hold('#br',-.04);hold('#pu',.04);
+  $('#ck').onclick=checkMatch;$('#sp').onclick=()=>{stopAll();matchPanel();idle()};
+  $('#mt').onclick=()=>{run.meter=!run.meter;matchPanel()};
+}
+function matchState(){const t=ac.currentTime,A=run.A,B=run.B,ph=((beatsAt(B,t)-beatsAt(A,t))%1+1.5)%1-.5;return{dT:bpmOf(B)/(1+nudge)-run.bpm,ms:ph*60/run.bpm*1000}}
+function loopMatch(){if(!run||mode!=='match')return;if(run.meter){const m=matchState(),mi=$('#mi'),mc=$('#mc');if(mi){mi.style.left=(50+Math.max(-50,Math.min(50,m.ms/3)))+'%';mc.textContent=`B ${m.dT>0?'te snel':'te traag'}: ${sg(m.dT)} BPM · fase ${m.ms>0?'voor':'achter'}: ${Math.round(Math.abs(m.ms))} ms`}}raf=requestAnimationFrame(loopMatch)}
+function startMatch(){
+  ensure();stopAll();const l=lv(),bpm=ri([118,128]),d=rnd(l.diff[0],l.diff[1])*(Math.random()<.5?-1:1),base=bpm/(1+d/100);
+  run={bpm,base,pitch:0,meter:false};
+  run.A=seq({p:P.off,bpm,pan:-.75});
+  run.B=seq({p:P[l.p],bpm:()=>run.base*(1+run.pitch/100)*(1+nudge),pan:.75,tune:1.3,sw:SW[l.p]||0,delay:l.ph?rnd(.18,.38)*60/bpm:0});
+  spin(true);setBig(bpm,'deck A');hint('Houd de plaat vast om te remmen');matchPanel();loopMatch();
+}
+function checkMatch(){
+  const m=matchState(),okT=Math.abs(m.dT)<=.15,okP=Math.abs(m.ms)<=20,ok=okT&&okP;
+  const need=(run.bpm/run.base-1)*100;
+  const why=ok?'Strak gelijk. Zo klinken twee kicks als één.':!okT?`Tempo nog niet gelijk. De juiste pitch was ${sg(need)}%.`:'Tempo goed, maar de kicks flammen. Rem of duw tot ze samenvallen.';
+  const fb=`<p class="verdict ${ok?'ok':'no'}">${ok?'Gematcht':'Nog niet'}</p><p>${why}</p><div class="stats"><div class="stat"><b>${sg(m.dT)}</b><span>BPM verschil</span></div><div class="stat"><b>${Math.round(Math.abs(m.ms))} ms</b><span>fase ${m.ms>0?'voor':'achter'}</span></div></div><p class="cap">Gehaald bij max. 0,15 BPM en 20 ms verschil.</p>`;
+  if(ok){unlock();stopAll();matchPanel(fb);hint('Gehaald')}
+  else{const keep=document.createElement('div');keep.innerHTML=fb;keep.id='fb';const o=$('#fb');if(o)o.remove();panel.appendChild(keep)}
+}
+
+/* ---------- own track ---------- */
+function stopTrack(){if(trk.src){trk.off+=(ac.currentTime-trk.at)*(1+trk.pitch/100);try{trk.src.stop()}catch(e){}trk.src=null}}
+function playTrack(){ensure();if(!trk.buf)return;if(trk.off>=trk.buf.duration-.5)trk.off=0;const s=ac.createBufferSource();s.buffer=trk.buf;s.playbackRate.value=1+trk.pitch/100;s.connect(master);s.start(0,trk.off);s.onended=()=>{if(trk.src===s){trk.src=null;spin(false);trackPanel()}};trk.src=s;trk.at=ac.currentTime;spin(true)}
+function trackPanel(est=''){
+  panel.innerHTML=`<span class="lvl">Eigen nummer</span><h2>Tik het tempo van je eigen muziek</h2>
+  <p>Laad een nummer van je telefoon of computer. Tik mee op de plaat en vergelijk met de schatting van de app. De pitch werkt als op een draaitafel: tempo én toonhoogte veranderen.</p>
+  <div class="row"><label class="btn dark file">Kies nummer<input id="fi" type="file" accept="audio/*"></label><span class="cap">${trk.name||'Nog geen nummer geladen'}</span></div>
+  ${trk.buf?`<div class="row"><button class="btn go" id="pl">${trk.src?'Pauze':'Afspelen'}</button><button class="btn" id="rs">Naar begin</button><button class="btn" id="es">Schat BPM</button></div>
+  <label for="tp"><b>Pitch: <span id="tv">${sg(trk.pitch)}%</span></b></label><input id="tp" type="range" min="-8" max="8" step="0.05" value="${trk.pitch}">`:''}
+  <div id="est">${est}</div>`;
+  $('#fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;ensure();stopTrack();trk.name='Laden…';trackPanel();
+    try{trk.buf=await ac.decodeAudioData(await f.arrayBuffer());trk.name=f.name;trk.off=0;taps=[];setBig('…','tik mee')}catch(err){trk.buf=null;trk.name='Dit bestand kon niet worden gelezen'}trackPanel()};
+  if(!trk.buf)return;
+  $('#pl').onclick=()=>{if(trk.src){stopTrack();spin(false)}else playTrack();trackPanel($('#est').innerHTML)};
+  $('#rs').onclick=()=>{const p=!!trk.src;stopTrack();trk.off=0;if(p)playTrack()};
+  const tp=$('#tp');tp.oninput=()=>{const was=!!trk.src;if(was)stopTrack();trk.pitch=+tp.value;$('#tv').textContent=sg(trk.pitch)+'%';if(was)playTrack()};
+  $('#es').onclick=()=>{$('#est').innerHTML='<p class="cap">Analyseren…</p>';setTimeout(()=>{const b=estimate(trk.buf),p=b*(1+trk.pitch/100);
+    $('#est').innerHTML=`<div class="stats"><div class="stat"><b>${f1(b)}</b><span>geschat origineel</span></div><div class="stat"><b>${f1(p)}</b><span>met jouw pitch</span></div>${taps.length>3?`<div class="stat"><b>${f1(tapBpm())}</b><span>jouw tikken</span></div>`:''}</div><p class="cap">Schatting op basis van de kick en de transienten. Bij breaks of halftime kan de app het dubbele of de helft vinden (${f1(b/2)} of ${f1(b*2)}).</p>`},30)};
+}
+function estimate(buf){
+  const d=buf.getChannelData(0),sr=buf.sampleRate,fps=200,hop=Math.round(sr/fps);
+  const a=Math.max(0,Math.floor(d.length/2-30*sr)),z=Math.min(d.length,a+60*sr),a1=1-Math.exp(-2*Math.PI*150/sr);
+  const lo=[],fu=[];let y=0;
+  for(let i=a;i+hop<=z;i+=hop){let el=0,ef=0;for(let j=i;j<i+hop;j++){const x=d[j];y+=a1*(x-y);el+=y*y;ef+=x*x}lo.push(el);fu.push(ef)}
+  const on=(e)=>{const o=[0];for(let i=1;i<e.length;i++)o.push(Math.max(0,e[i]-e[i-1]));const m=o.reduce((p,c)=>p+c,0)/o.length||1;return o.map(v=>v/m)};
+  const A=on(lo),B=on(fu),o=A.map((v,i)=>v+.5*B[i]),N=o.length;
+  const ac2=L2=>{let s=0;for(let i=0;i+L2<N;i++)s+=o[i]*o[i+L2];return s/(N-L2)};
+  const minL=Math.floor(fps*60/190),maxL=Math.ceil(fps*60/62),sc=[];
+  for(let L2=minL;L2<=maxL+1;L2++)sc[L2]=ac2(L2);
+  let best=minL,bv=-1;
+  for(let L2=minL+1;L2<=maxL;L2++){const bpm=fps*60/L2,w=Math.exp(-.5*(Math.log2(bpm/120)/.9)**2),v=(sc[L2]+.5*(L2*2<=maxL+1?sc[L2*2]:ac2(L2*2)))*w;if(v>bv){bv=v;best=L2}}
+  const y0=sc[best-1],y1=sc[best],y2=sc[best+1],den=y0-2*y1+y2,dl=den?.5*(y0-y2)/den:0;
+  return fps*60/(best+Math.max(-.5,Math.min(.5,dl)));
+}
+
+/* ---------- ladder, tabs ---------- */
+function ladder(){
+  const lad=$('#ladder');
+  if(mode==='cal'){$('#ladT').textContent='Levels';lad.innerHTML='<li class="cap">Na het kalibreren ga je terug naar de levels met Klaar.</li>';return}
+  if(mode==='track'){$('#ladT').textContent='Levels';lad.innerHTML='<li class="cap">Bij je eigen nummer zijn er geen levels: dit is vrij oefenen met echte muziek.</li>';return}
+  $('#ladT').textContent='Levels: '+{tap:'tikken',guess:'BPM raden',match:'beatmatchen'}[mode];
+  const m=S[mode];
+  lad.innerHTML=L[mode].map((l,i)=>`<li><button data-i="${i}" ${i>m.u?'disabled':''} aria-current="${i===m.cur}"><b>${i+1}. ${l.n}</b><span>${m.d.includes(i)?'Gehaald':i>m.u?'Op slot':'Open'}${l.r?' · '+l.r[0]+'–'+l.r[1]+' BPM':''}</span></button></li>`).join('');
+  lad.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{stopAll();S[mode].cur=+b.dataset.i;if(mode==='guess')S.guess.st=0;save();render()});
+}
+function idle(){
+  spin(false);
+  if(mode==='tap'){setBig('120');hint('Tik vrij op de plaat, of druk op Start')}
+  else if(mode==='guess'){setBig('?','BPM');hint('Druk op Start luisteren')}
+  else if(mode==='match'){setBig('A + B','decks');hint('Koptelefoon op: A links, B rechts')}
+  else if(mode==='cal'){setBig(Math.round(S.lat)+' ms','vertraging');hint('Druk op Start en tik op de klik')}
+  else{setBig(taps.length>3?f1(tapBpm()):'—','getikt');hint('Tik mee met je nummer')}
+}
+function render(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===mode));
+  ({tap:tapPanel,guess:guessPanel,match:matchPanel,track:trackPanel,cal:calPanel})[mode]();ladder();idle();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{stopAll();mode=b.dataset.m;taps=[];render()});
+prog();latLabel();render();
+
+/* ---------- telefoon: achtergrond, installeren, offline ---------- */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(run||trk.src){stopAll();render()}}
+  else if(ac&&ac.state!=='running')ac.resume().catch(()=>{});
+});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let dip=null;
+const inst=$('#inst'),showInst=t=>{if(standalone||localStorage.getItem('beatlab-noinstall'))return;$('#instT').innerHTML=t;inst.hidden=false};
+$('#instX').onclick=()=>{inst.hidden=true;try{localStorage.setItem('beatlab-noinstall','1')}catch(e){}};
+if(ios)showInst('<b>Zet Beatlab op je beginscherm:</b> tik in Safari op de deelknop (vierkantje met pijl omhoog) en kies <b>Zet op beginscherm</b>.');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;showInst('<b>Installeer Beatlab</b> als app op je telefoon. Hij werkt daarna ook zonder internet.');$('#instB').hidden=false});
+$('#instB').onclick=async()=>{if(!dip)return;dip.prompt();await dip.userChoice.catch(()=>{});dip=null;inst.hidden=true};
+addEventListener('appinstalled',()=>{inst.hidden=true});
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
