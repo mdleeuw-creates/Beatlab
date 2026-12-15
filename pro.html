@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Beatlab Pro: word een betere vinyl-dj</title>
+<meta name="description" content="Beatlab traint je oren en handen voor vinyl: tempo tikken, BPM raden en beatmatchen. Gratis te proberen, Pro eenmalig.">
+<meta name="theme-color" content="#131517">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlowcondensed-700.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#d4d7da,#131517);--panel:light-dark(#eef0f2,#1d2023);--ink:light-dark(#121416,#eef0f2);--mute:light-dark(#555c63,#9aa2a9);--line:light-dark(#b7bcc1,#30353a);--red:#e2361e;--ok:light-dark(#1f7a3d,#4cc777)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(5vw,16px)}
+h1,h2,.price{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,8vw,68px)}h2{font-size:30px;margin-bottom:12px}
+header{padding:48px 0 32px}
+header p{font-size:clamp(18px,2.4vw,22px);color:var(--mute);max-width:36em;margin:14px 0 22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;font:600 17px Barlow;min-height:48px;padding:0 22px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);text-decoration:none;cursor:pointer}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+section{padding:28px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--panel);border-radius:16px;padding:22px 24px}
+.card.pro{outline:2px solid var(--red)}
+.card h3{font:700 24px "Barlow Condensed";margin:0 0 4px}
+.card ul{margin:10px 0 0;padding-left:20px}.card li{margin-bottom:6px}
+.price{font-size:44px}.price small{font:600 16px Barlow;color:var(--mute)}
+.tag{display:inline-block;font:700 12px/1 Barlow;letter-spacing:.06em;padding:4px 7px;border-radius:4px;background:var(--red);color:#fff;vertical-align:4px}
+dl{margin:0}dt{font-weight:600;margin-top:16px}dd{margin:4px 0 0;color:var(--mute)}
+footer{padding:32px 0 48px;color:var(--mute);font-size:15px;border-top:1px solid var(--line);margin-top:24px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Word een betere vinyl-dj met Beatlab</h1>
+  <p>Train je tempogevoel zoals op een echte draaitafel: tik de maat, raad de BPM op het gehoor en beatmatch twee platen met de pitch en je vingers. Op je telefoon, ook zonder internet.</p>
+  <div class="row"><a class="btn go js-buy" href="#prijs">Koop Pro</a><a class="btn" href="./">Probeer gratis</a></div>
+</header>
+
+<section>
+  <h2>Gratis of Pro</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Gratis</h3>
+      <ul>
+        <li>Tikken: alle 6 levels</li>
+        <li>BPM raden: level 1 tot en met 3</li>
+        <li>Beatmatchen: level 1</li>
+        <li>Metronoom met klik of kick, kalibratie voor je koptelefoon</li>
+        <li>Je voortgang blijft bewaard</li>
+      </ul>
+    </div>
+    <div class="card pro" id="prijs">
+      <h3>Pro <span class="tag">PRO</span></h3>
+      <p class="price"><span class="js-prijs">€4,99</span> <small>eenmalig, geen abonnement</small></p>
+      <ul>
+        <li>Alles van gratis</li>
+        <li>BPM raden level 4 tot en met 8: 16e hats, 32e rolls, breakbeats en de expert-mix</li>
+        <li>Beatmatchen level 2 tot en met 4: fase, andere grooves en volle pitch</li>
+        <li>Eigen nummer: oefen met je eigen tracks en laat de BPM schatten</li>
+        <li>Alles wat er later bij komt</li>
+      </ul>
+      <div class="row" style="margin-top:16px"><a class="btn go js-buy" href="#prijs">Koop Pro</a></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Vragen</h2>
+  <dl>
+    <dt>Hoe krijg ik Pro na het betalen?</dt>
+    <dd>Na het betalen ga je terug naar Beatlab en staat Pro meteen aan. Je ziet daar ook je code. Bewaar die goed.</dd>
+    <dt>Ik gebruik Beatlab vanaf mijn beginscherm of op een tweede toestel.</dt>
+    <dd>Open Beatlab, tik bovenaan op Pro en vul je code in. Dat kan op al je eigen toestellen.</dd>
+    <dt>Heb ik een account nodig?</dt>
+    <dd>Nee. Beatlab bewaart je voortgang alleen op je eigen toestel.</dd>
+    <dt>Werkt het op mijn telefoon?</dt>
+    <dd>Ja, op iPhone, Android en computer, in de browser of als app op je beginscherm. Na de eerste keer werkt Beatlab ook offline.</dd>
+    <dt>Wie verwerkt de betaling?</dt>
+    <dd>De betaling loopt via Stripe. Stripe stuurt je ook de bon. Beatlab ziet je betaalgegevens niet.</dd>
+  </dl>
+</section>
+
+<footer>
+  <p><a href="./">Naar de app</a><span class="js-contact"></span></p>
+</footer>
+</div>
+<script src="pro.js"></script>
+<script>
+{
+const C=window.BEATLAB_PRO||{};
+document.querySelectorAll('.js-prijs').forEach(e=>e.textContent=C.prijs||'€4,99');
+document.querySelectorAll('.js-buy').forEach(a=>{
+  if(C.link){a.href=C.link;a.rel='noopener'}
+  else{a.textContent='Pro komt binnenkort';a.setAttribute('aria-disabled','true');a.removeAttribute('href')}
+});
+if(C.contact){const s=document.querySelector('.js-contact'),a=document.createElement('a');a.href='mailto:'+C.contact;a.textContent=C.contact;s.append(' · Vragen over je aankoop: ',a)}
+}
+</script>
+</body>
+</html>
