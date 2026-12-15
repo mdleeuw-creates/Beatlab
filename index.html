@@ -132,6 +132,11 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:44px}
 .ladder button[disabled]{opacity:.45;cursor:default}
 .ladder b{font:700 18px "Barlow Condensed"}
 .ladder span{font-size:13px;color:var(--mute)}
+.lat.pro{color:var(--red);border-color:var(--red)}.lat.pro[aria-pressed=true]{color:var(--ok);border-color:var(--ok)}
+.tag{display:inline-block;font:700 12px/1 Barlow;letter-spacing:.06em;padding:3px 6px;border-radius:4px;background:var(--red);color:#fff;vertical-align:2px}
+.plist{margin:0;padding-left:18px}.plist li{margin-bottom:4px}
+.code{font:700 22px "Barlow Condensed";letter-spacing:.08em}
+.codein{font:600 18px Barlow;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:11em;text-transform:uppercase}
 .tips{columns:2 280px;gap:28px;color:var(--mute);margin:10px 0 0;padding-left:18px}
 .tips li{margin-bottom:6px;break-inside:avoid}
 @media(max-width:760px){.top p{display:none}h1{font-size:34px}.plinth{gap:6px}.tt{width:min(100%,54svh)}.deck{padding-top:10px;gap:14px}.tabs{padding-top:12px}}
@@ -141,7 +146,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:44px}
 <body>
 <header class="band top wrap" style="padding-bottom:0">
   <div><h1>Beatlab</h1><p>Tempo-training voor vinyl-dj's: tikken, op het gehoor raden en beatmatchen.</p></div>
-  <div class="row"><span class="prog" id="prog"></span><button class="lat" id="clkb" aria-pressed="false" title="Wissel de metronoom tussen klik en een echte kick">Metronoom: klik</button><button class="lat" id="latb">Vertraging: 0 ms</button></div>
+  <div class="row"><span class="prog" id="prog"></span><button class="lat" id="clkb" aria-pressed="false" title="Wissel de metronoom tussen klik en een echte kick">Metronoom: klik</button><button class="lat" id="latb">Vertraging: 0 ms</button><button class="lat pro" id="prob">Pro</button></div>
 </header>
 <div class="band wrap" style="padding-block:0"><div class="install" id="inst" hidden><p id="instT"></p><button class="btn go" id="instB" hidden>Installeren</button><button class="btn" id="instX">Later</button></div></div>
 <div class="band wrap" style="padding-top:0">
@@ -205,6 +210,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:44px}
     <li>Hoor je niets op een iPhone? Zet het belgeluid aan (schakelaar aan de zijkant) en zet het volume omhoog.</li>
   </ul>
 </div>
+<script src="pro.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -251,6 +257,7 @@ let S={tap:{u:0,cur:0,d:[]},guess:{u:0,cur:0,d:[],st:0},match:{u:0,cur:0,d:[]}};
 try{const v=JSON.parse(localStorage.getItem('beatlab')||'null');if(v&&v.tap)S=v}catch(e){}
 if(typeof S.lat!=='number')S.lat=0;
 if(typeof S.kick!=='boolean')S.kick=false;
+if(typeof S.pro!=='boolean')S.pro=false;
 const save=()=>{try{localStorage.setItem('beatlab',JSON.stringify(S))}catch(e){}};
 
 /* ---------- audio ---------- */
@@ -465,7 +472,7 @@ function guessPanel(fb=''){
   :`<div class="row"><button class="btn go" id="go">${fb?'Volgende ronde':'Start luisteren'}</button>${fb&&S.guess.u>S.guess.cur?'<button class="btn dark" id="nx">Volgend level</button>':''}</div>`}${fb}`;
   const g=$('#gv');
   if(g){$('#m1').onclick=()=>g.value=+g.value-1;$('#p1').onclick=()=>g.value=+g.value+1;$('#ck').onclick=checkGuess;$('#sp').onclick=()=>{stopAll();guessPanel();idle()};g.oninput=()=>run.g=g.value}
-  else{$('#go').onclick=startGuess;const nx=$('#nx');if(nx)nx.onclick=()=>{S.guess.cur++;S.guess.st=0;save();ladder();guessPanel();idle()}}
+  else{$('#go').onclick=startGuess;const nx=$('#nx');if(nx)nx.onclick=()=>{if(proLocked('guess',S.guess.cur+1)){stopAll();proPanel();idle();return}S.guess.cur++;S.guess.st=0;save();ladder();guessPanel();idle()}}
 }
 function startGuess(){
   ensure();stopAll();const l=lv();let p=l.p;if(p==='mix')p=['click','four','house','six','trap','brk'][Math.floor(Math.random()*6)];
@@ -496,7 +503,7 @@ function matchPanel(fb=''){
   <div class="row"><button class="btn go" id="ck">Controleer</button><button class="btn" id="mt">${run.meter?'Verberg':'Toon'} hulpmeter</button><button class="btn" id="sp">Stop</button></div>
   <div id="mw" ${run.meter?'':'hidden'}><div class="meter"><i id="mi"></i></div><p class="cap" id="mc"></p></div>`
   :`<div class="row"><button class="btn go" id="go">${fb?'Nieuwe plaat':'Start'}</button>${fb&&S.match.u>S.match.cur?'<button class="btn dark" id="nx">Volgend level</button>':''}</div>`}${fb}`;
-  if(!run){$('#go').onclick=startMatch;const nx=$('#nx');if(nx)nx.onclick=()=>{S.match.cur++;save();ladder();matchPanel();idle()};return}
+  if(!run){$('#go').onclick=startMatch;const nx=$('#nx');if(nx)nx.onclick=()=>{if(proLocked('match',S.match.cur+1)){stopAll();proPanel();idle();return}S.match.cur++;save();ladder();matchPanel();idle()};return}
   const pf=$('#pf'),set=v=>{run.pitch=Math.max(-8,Math.min(8,Math.round(v*20)/20));pf.value=run.pitch;$('#pv').textContent=sg(run.pitch)+'%'};
   pf.oninput=()=>set(+pf.value);$('#fm').onclick=()=>set(run.pitch-.05);$('#fp').onclick=()=>set(run.pitch+.05);
   const hold=(id,v)=>{const b=$(id);b.onpointerdown=e=>{e.preventDefault();nudge=v};['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,()=>nudge=0))};
@@ -564,8 +571,8 @@ function ladder(){
   if(mode==='track'){$('#ladT').textContent='Levels';lad.innerHTML='<li class="cap">Bij je eigen nummer zijn er geen levels: dit is vrij oefenen met echte muziek.</li>';return}
   $('#ladT').textContent='Levels: '+{tap:'tikken',guess:'BPM raden',match:'beatmatchen'}[mode];
   const m=S[mode];
-  lad.innerHTML=L[mode].map((l,i)=>`<li><button data-i="${i}" ${i>m.u?'disabled':''} aria-current="${i===m.cur}"><b>${i+1}. ${l.n}</b><span>${m.d.includes(i)?'Gehaald':i>m.u?'Op slot':'Open'}${l.r?' · '+l.r[0]+'–'+l.r[1]+' BPM':''}</span></button></li>`).join('');
-  lad.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{stopAll();S[mode].cur=+b.dataset.i;if(mode==='guess')S.guess.st=0;save();render()});
+  lad.innerHTML=L[mode].map((l,i)=>{const pl=proLocked(mode,i);return`<li><button data-i="${i}" ${i>m.u&&!pl?'disabled':''} aria-current="${i===m.cur}"><b>${i+1}. ${l.n}${pl?' <span class="tag">PRO</span>':''}</b><span>${pl?'Alleen in Pro':m.d.includes(i)?'Gehaald':i>m.u?'Op slot':'Open'}${l.r?' · '+l.r[0]+'–'+l.r[1]+' BPM':''}</span></button></li>`}).join('');
+  lad.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{stopAll();const i=+b.dataset.i;if(proLocked(mode,i)){proPanel();idle();return}S[mode].cur=i;if(mode==='guess')S.guess.st=0;save();render()});
 }
 function idle(){
   spin(false);updateFader();
@@ -577,10 +584,34 @@ function idle(){
 }
 function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===mode));
+  if(mode!=='cal'&&proLocked(mode,mode in S?S[mode].cur:0)){proPanel();ladder();idle();return}
   ({tap:tapPanel,guess:guessPanel,match:matchPanel,track:trackPanel,cal:calPanel})[mode]();ladder();idle();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{stopAll();mode=b.dataset.m;taps=[];render()});
-prog();latLabel();clkLabel();render();
+/* ---------- Pro ---------- */
+function proLocked(m,i){const G=window.BEATLAB_GRATIS||{};return!S.pro&&(m==='track'||(m in G&&i>=G[m]))}
+function proLabel(){const b=$('#prob');b.textContent=S.pro?'Pro ✓':'Pro';b.setAttribute('aria-pressed',S.pro)}
+function proPanel(msg=''){
+  const C=window.BEATLAB_PRO||{},esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+  if(S.pro){panel.innerHTML=`<span class="lvl">Beatlab Pro</span><h2>Pro staat aan</h2>${msg}<p>Alle levels en Eigen nummer zijn open op dit toestel. Bedankt voor je steun!</p><div class="row"><button class="btn go" id="pgo">Verder oefenen</button></div>`;
+    $('#pgo').onclick=()=>{if(mode==='cal')mode='tap';render()};return}
+  panel.innerHTML=`<span class="lvl">Beatlab Pro</span><h2>Ontgrendel alles met Pro <span class="tag">PRO</span></h2>
+  <p>Tikken, de eerste levels van BPM raden en Beatmatchen blijven gratis. Met Pro krijg je er voor altijd bij:</p>
+  <ul class="plist"><li>BPM raden level 4 tot en met 8 (16e hats, 32e rolls, breakbeats, expert-mix)</li><li>Beatmatchen level 2 tot en met 4 (fase, andere grooves, volle pitch)</li><li>Eigen nummer: oefen met je eigen platen en laat de BPM schatten</li><li>Alles wat er later nog bij komt</li></ul>
+  <p><b>${esc(C.prijs||'€4,99')} eenmalig.</b> Geen abonnement, geen account.</p>
+  <div class="row">${C.link?`<a class="btn go" id="pbuy" href="${esc(C.link)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Koop Pro</a>`:'<button class="btn go" disabled>Pro komt binnenkort</button>'}<a class="btn" href="pro.html" style="display:inline-flex;align-items:center;text-decoration:none">Meer over Pro</a></div>
+  <form class="row" id="pform"><label for="pcode" class="cap" style="flex-basis:100%">Al gekocht? Vul je code in:</label><input class="codein" id="pcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BEAT-XXXX-XXXX"><button class="btn dark">Ontgrendel</button></form>${msg}`;
+  $('#pform').onsubmit=async e=>{e.preventDefault();const ok=await window.beatlabCheckCode($('#pcode').value);
+    if(ok){S.pro=true;save();proLabel();proPanel('<p class="verdict ok">Pro is ontgrendeld</p>');ladder()}
+    else{const o=$('#perr');if(o)o.remove();panel.insertAdjacentHTML('beforeend','<p class="verdict no" id="perr">Deze code klopt niet. Kijk hem nog eens na.</p>')}};
+}
+$('#prob').onclick=()=>{stopAll();proPanel();ladder();idle()};
+{const q=new URLSearchParams(location.search).get('pro');
+ if(q){try{history.replaceState(null,'',location.pathname)}catch(e){}
+  window.beatlabCheckCode(q).then(ok=>{if(!ok)return;S.pro=true;save();proLabel();ladder();
+   proPanel(`<p class="verdict ok">Bedankt! Pro is ontgrendeld</p><p>Jouw code: <span class="code">${q.toUpperCase().replace(/[^A-Z0-9-]/g,'')}</span><br><span class="cap">Bewaar hem goed. Gebruik je Beatlab vanaf je beginscherm of op een ander toestel? Tik daar op Pro en vul deze code in.</span></p>`)})}}
+
+prog();latLabel();clkLabel();proLabel();render();
 
 /* ---------- telefoon: achtergrond, installeren, offline ---------- */
 document.addEventListener('visibilitychange',()=>{
