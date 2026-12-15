@@ -20,3 +20,6 @@ Installeerbaar op je telefoon (PWA) en werkt ook offline.
 
 ## Nieuwe versie uitbrengen
 Verhoog `VERSIE` in `sw.js`, anders blijven telefoons de oude offline kopie gebruiken.
+
+## Geluid
+De kick van de metronoom is een Roland TR-909-sample van Jason Baker / Rob Roy Recordings (gratis set, zie `sounds/TR909SET.TXT`).
