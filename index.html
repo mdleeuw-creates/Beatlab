@@ -260,11 +260,11 @@ function ensure(){
     noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;loadKick()}
   if(ac.state!=='running')ac.resume();
 }
-/* echte kick-sample (Roland TR-909, zie sounds/TR909SET.TXT) voor de metronoom */
+/* kick-sample voor de metronoom: zelf gemaakt voor Beatlab met tools/maak-kick.py (vrij te gebruiken, ook commercieel) */
 let kickBuf=null,kickLoading=false;
 function loadKick(){
   if(kickBuf||kickLoading||!ac)return;kickLoading=true;
-  fetch('sounds/kick-909.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+  fetch('sounds/kick.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
     .then(a=>new Promise((ok,no)=>ac.decodeAudioData(a,ok,no))).then(b=>{kickBuf=b})
     .catch(()=>{}).finally(()=>{kickLoading=false});
 }
