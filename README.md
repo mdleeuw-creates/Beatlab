@@ -22,4 +22,4 @@ Installeerbaar op je telefoon (PWA) en werkt ook offline.
 Verhoog `VERSIE` in `sw.js`, anders blijven telefoons de oude offline kopie gebruiken.
 
 ## Geluid
-De kick van de metronoom (`sounds/kick.wav`) is speciaal voor Beatlab gemaakt (gesynthetiseerd, geen samples van derden). Hij mag dus vrij gebruikt worden, ook in een betaalde versie.
+De metronoom kan klikken of een kick spelen. Er zijn twee kicks: `sounds/kick.wav` (kort en droog) en `sounds/kick-808.wav` (lange, diepe 808-boem). Beide zijn speciaal voor Beatlab gemaakt met `tools/maak-kick.py` (gesynthetiseerd, geen samples van derden), dus vrij te gebruiken, ook in een betaalde versie.

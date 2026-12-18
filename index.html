@@ -141,7 +141,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:44px}
 <body>
 <header class="band top wrap" style="padding-bottom:0">
   <div><h1>Beatlab</h1><p>Tempo-training voor vinyl-dj's: tikken, op het gehoor raden en beatmatchen.</p></div>
-  <div class="row"><span class="prog" id="prog"></span><button class="lat" id="clkb" aria-pressed="false" title="Wissel de metronoom tussen klik en een echte kick">Metronoom: klik</button><button class="lat" id="latb">Vertraging: 0 ms</button></div>
+  <div class="row"><span class="prog" id="prog"></span><button class="lat" id="clkb" aria-pressed="false" title="Kies het geluid van de metronoom: klik, kick of 808">Metronoom: klik</button><button class="lat" id="latb">Vertraging: 0 ms</button></div>
 </header>
 <div class="band wrap" style="padding-block:0"><div class="install" id="inst" hidden><p id="instT"></p><button class="btn go" id="instB" hidden>Installeren</button><button class="btn" id="instX">Later</button></div></div>
 <div class="band wrap" style="padding-top:0">
@@ -250,7 +250,8 @@ const NEED=3;
 let S={tap:{u:0,cur:0,d:[]},guess:{u:0,cur:0,d:[],st:0},match:{u:0,cur:0,d:[]}};
 try{const v=JSON.parse(localStorage.getItem('beatlab')||'null');if(v&&v.tap)S=v}catch(e){}
 if(typeof S.lat!=='number')S.lat=0;
-if(typeof S.kick!=='boolean')S.kick=false;
+/* metronoomgeluid: 'klik', 'kick' of '808' (oude opslag had S.kick true/false) */
+if(!['klik','kick','808'].includes(S.clk))S.clk=S.kick===true?'kick':'klik';delete S.kick;
 const save=()=>{try{localStorage.setItem('beatlab',JSON.stringify(S))}catch(e){}};
 
 /* ---------- audio ---------- */
@@ -261,12 +262,13 @@ function ensure(){
   if(ac.state!=='running')ac.resume();
 }
 /* kick-sample voor de metronoom: zelf gemaakt voor Beatlab met tools/maak-kick.py (vrij te gebruiken, ook commercieel) */
-let kickBuf=null,kickLoading=false;
+const KICKS={kick:'sounds/kick.wav','808':'sounds/kick-808.wav'},kickBuf={},kickLoading={};
 function loadKick(){
-  if(kickBuf||kickLoading||!ac)return;kickLoading=true;
-  fetch('sounds/kick.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
-    .then(a=>new Promise((ok,no)=>ac.decodeAudioData(a,ok,no))).then(b=>{kickBuf=b})
-    .catch(()=>{}).finally(()=>{kickLoading=false});
+  if(!ac)return;
+  for(const k in KICKS){if(kickBuf[k]||kickLoading[k])continue;kickLoading[k]=true;
+    fetch(KICKS[k]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+      .then(a=>new Promise((ok,no)=>ac.decodeAudioData(a,ok,no))).then(b=>{kickBuf[k]=b})
+      .catch(()=>{}).finally(()=>{kickLoading[k]=false})}
 }
 /* iPhone/Android: audio mag pas starten na een echte aanraking */
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -282,7 +284,7 @@ function voice(v,t,vel,s){
   if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=s.pan;g.connect(p);p.connect(master)}else g.connect(master);
   if(v==='k'){const o=ac.createOscillator();o.frequency.setValueAtTime(140*s.tune,t);o.frequency.exponentialRampToValueAtTime(42*s.tune,t+.12);
     g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g);o.start(t);o.stop(t+.42)}
-  else if(v==='c'&&S.kick&&kickBuf){const b=ac.createBufferSource();b.buffer=kickBuf;
+  else if(v==='c'&&kickBuf[S.clk]){const b=ac.createBufferSource();b.buffer=kickBuf[S.clk];
     g.gain.setValueAtTime(vel>.9?1:.8,t);b.connect(g);b.start(t)}
   else if(v==='c'){const o=ac.createOscillator();o.type='square';o.frequency.value=vel>.9?1600:1100;
     g.gain.setValueAtTime(.22*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g);o.start(t);o.stop(t+.05)}
@@ -428,10 +430,10 @@ function finishTap(){
 
 /* ---------- kalibratie ---------- */
 const CALN=20;
-function clkLabel(){const b=$('#clkb');b.textContent='Metronoom: '+(S.kick?'kick':'klik');b.setAttribute('aria-pressed',S.kick)}
-$('#clkb').onclick=()=>{S.kick=!S.kick;save();clkLabel();ensure();
+function clkLabel(){const b=$('#clkb');b.textContent='Metronoom: '+S.clk;b.setAttribute('aria-pressed',S.clk!=='klik')}
+$('#clkb').onclick=()=>{const o=['klik','kick','808'];S.clk=o[(o.indexOf(S.clk)+1)%o.length];save();clkLabel();ensure();
   /* even laten horen hoe hij nu klinkt (niet tijdens een oefening) */
-  if(!seqs.length){const play=()=>voice('c',ac.currentTime+.02,1,{vol:1,pan:0,tune:1});if(S.kick&&!kickBuf)setTimeout(play,250);else play()}};
+  if(!seqs.length){const play=()=>voice('c',ac.currentTime+.02,1,{vol:1,pan:0,tune:1});if(S.clk!=='klik'&&!kickBuf[S.clk])setTimeout(play,250);else play()}};
 function latLabel(){$('#latb').textContent='Vertraging: '+Math.round(S.lat)+' ms'}
 function calPanel(res=''){
   panel.innerHTML=`<span class="lvl">Instelling</span><h2>Vertraging kalibreren</h2>
