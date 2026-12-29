@@ -29,11 +29,12 @@ Gratis: Tikken (alle levels), BPM raden 1-3, Beatmatchen 1. Pro: de rest plus Ei
 Welke levels gratis zijn staat in `BEATLAB_GRATIS` in `pro.js`. De verkooppagina is `pro.html`.
 
 Pro aanzetten:
-1. Maak een Stripe-account en zet **Managed Payments** aan (Stripe is dan de verkoper en regelt btw, fraude en terugbetalingen). Let op: iDEAL werkt daar niet bij (december 2026), wel kaart, Apple Pay, Google Pay en Link.
-2. Maak een product "Beatlab Pro", eenmalig €4,99, belastingcode `txcd_10202000` (downloadbare software, persoonlijk gebruik). Kies prijs **inclusief** btw, anders komt de btw er nog bovenop.
+1. Activeer het Stripe-account (bedrijfs- en bankgegevens) en zet iDEAL aan. We gebruiken een gewone betaallink, geen Managed Payments, want daar werkt iDEAL niet mee (december 2026). De verkoper regelt dus zelf de btw.
+2. Maak een product "Beatlab Pro", eenmalig €4,99 **inclusief** btw, belastingcode `txcd_10202000` (downloadbare software, persoonlijk gebruik).
 3. Maak er een **Payment Link** van. Kies bij "Na betaling": doorsturen naar
    `https://<jouw-adres>/?pro=<JOUWCODE>`, bijvoorbeeld `https://mdleeuw-creates.github.io/Beatlab/?pro=BEAT-XXXX-XXXX`.
-4. Zet de betaallink in `pro.js` bij `link`, verhoog `VERSIE` in `sw.js` en push naar main.
+4. Controleer of naam, adres, e-mail en KvK-nummer op `pro.html` kloppen. Stripe eist die voor iDEAL.
+5. Zet de betaallink in `pro.js` bij `link`, verhoog `VERSIE` in `sw.js` en push naar main.
 
 De ontgrendelcode zelf staat niet in de repo, alleen de hash (zie de uitleg bovenin `pro.js`).
 Let op: iedereen met de code kan Pro aanzetten. Dat is bewust simpel gehouden; wordt de code gedeeld, maak dan een nieuwe code en pas de hash en de Stripe-link aan.

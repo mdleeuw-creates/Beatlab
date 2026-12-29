@@ -9,7 +9,7 @@ window.BEATLAB_PRO={
   link:'',
   hash:'cf3b9fa604e42f87ca0febbbb5e2f93f60995e674179631931b3c3059ac0dc96',
   prijs:'€4,99',
-  contact:''
+  contact:'crew@phantasmaudio.nl'
 };
 /* gratis: deze levels (vanaf 0) zijn vrij, de rest is Pro. Eigen nummer is helemaal Pro. */
 window.BEATLAB_GRATIS={guess:3,match:1};
